@@ -1,0 +1,12 @@
+{
+  "N": 10945,
+  "bandchecks": 73314,
+  "branchInstances": 10960,
+  "exhaustive": 20736,
+  "fixedLengthMaxLiveScalePrefixes": 1,
+  "gapChecks": 8848,
+  "maxLiveScalePrefixes": 3,
+  "padding": 10960,
+  "prefixes": 16508,
+  "transitions": 57359
+}

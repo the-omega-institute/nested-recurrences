@@ -179,8 +179,10 @@ actual nesting outside those neighborhoods must also be used.
 
 The [technical research map](cloitre-conway/README.md#technical-research-map)
 collects the local-cycle, recursive-interface, and digit-encoding results.
-The [Campbell comparison](campbell/scale-memory.md) explains why short inner
-cycles need not give a recognizer with constant memory. The corresponding
+The [Campbell comparison](campbell/scale-memory.md) proves optimal-order
+logarithmic autonomous state bits for deterministic, as well as
+nondeterministic, full-graph verification in Fibonacci windows. This is a
+finite-horizon verification result, not a value decoder. The corresponding
 upper bound for Cloitre's full sequence graph remains open.
 
 Shifted Conway/Mallows variants remain finite observations under their
