@@ -45,6 +45,8 @@ For the comparison with canonical Fibonacci digit encoding, read the
 [scale-memory theorem](scale-memory.md). It quantifies why these short
 inner cycles do not give a fixed autonomous recognizer in that encoding.
 
+The [prefix averaging corollary](averaging.md) derives exact complete-block and prefix threshold frequencies and phase-dependent empirical laws from the proved formula. Its optional independent replay is `node verification/averaging-check.js` (177146 recurrent values and 2048 direct literal checks).
+
 ## Optional computational checks
 
 <details>
