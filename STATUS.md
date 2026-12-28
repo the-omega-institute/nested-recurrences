@@ -15,6 +15,8 @@ ratios are respectively 2/5 and 3/4, so the ratio does not converge.
 The written proof is supported by exact symbolic and independent sequence
 checks. The [Campbell guide](campbell/README.md) explains the formula.
 
+The [prefix averaging corollary](campbell/averaging.md) proves that the frequency of ratios below one half is constant on complete ternary blocks but has distinct lower and upper prefix densities; the empirical ratio law depends on cutoff phase. It is a written consequence of the established Campbell formula, not a new Cloitre result.
+
 ## Cloitre: established results
 
 Write C for Cloitre's sequence, F_k for the Fibonacci numbers, and
