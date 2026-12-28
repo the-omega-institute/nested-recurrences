@@ -184,7 +184,8 @@ $$
 Take a high-to-low synchronous FIB recognizer for(n,b(n)), with common
 high-end null padding and the two terminal unit symbols. Intersect it
 with the fixed finite-carry filter2n-5b=0 and the fixed canonical-language
-filter on the n row, then project away the b row. The number of states
+filters on both rows (with a nonnull highest n window), then project away
+the b row. The number of states
 increases only by a constant factor, and the projected automaton recognizes
 P through the same window horizon. Thus exact Campbell graph recognition
 also requires Omega(L) states and Omega(log L) state bits.
@@ -198,7 +199,151 @@ row. Fixed integer linear relations and inequalities in canonical FIB
 words have finite automata: addition with finitely many carries and
 canonical lexicographic comparison suffice. The resulting graph NFA
 has O(L^2) states. This is a certificate-recognition upper bound, not a
-matching deterministic decoder or an algorithm for C.
+value-producing decoder or an algorithm for C.
+
+**Deterministic full-graph memory order.** In the same nonuniform horizon
+contract, the full graph has a deterministic recognizer with $O(L^3)$
+states. Together with the preceding lower bound, its deterministic state
+memory is exactly of order
+$$
+\Theta(\log L)=\Theta(\log\log N),\qquad N=F_{3L+3}-1.
+$$
+This is a graph recognizer, not a value-producing decoder. Its finite
+transition table may depend on $L$; neither its construction cost nor
+its read-only size is asserted to be logarithmic.
+
+To prove the upper bound, minimally left-pad the pair of canonical words
+to the same window length. Since $b(n)\le n$, the first input window
+of the $n$-row is nonnull when there is any window. Handle $(1,1)$
+with a separate fixed-size terminal recognizer. If arbitrary extra
+common null padding is allowed, a separate initial state can loop on
+double-null windows before entering the minimal-length recognizer.
+All other accepted words are exactly the union of the following four
+branches with $s=3^k$, $k\ge0$.
+
+| Parity of $n$ | Domain | Equality $A n+B b+C s=0$ |
+|---|---|---|
+| even | $2s\le n\le4s$ | $n-b-s=0$ |
+| even | $4s\le n<6s$ | $-b+3s=0$ |
+| odd | $3s\le n\le5s$ | $-b+2s=0$ |
+| odd | $5s\le n<9s$ | $n-b-3s=0$ |
+
+All branches have $C\ne0$; the shared endpoints give the same answer.
+The branch predicates are fixed finite-state tests on three window
+rows and their terminal unit bits. For completeness, for any single
+linear combination use the residual composition
+$w=A p_n+B p_b+C p_s$, where $p_v$ is the prefix Horner
+composition of row $v$. Its update is $w\gets Sw+A d_n+B d_b+C d_s$.
+Let $D=|A|+|B|+|C|$. The contracting projection of such a residual
+always satisfies $|q_-w|<4D/3$. If a prefix is followed by $\ell$
+windows, the expanding projection of the tail residual is bounded
+by $3D\Lambda^\ell$. Thus once $|q_+w|>6D+1$, the sign of
+the completed integer linear combination cannot change, even after its
+terminal unit contribution (of absolute value at most $D$).
+Otherwise both projections are bounded, leaving only finitely many
+integer vectors $w$ since the two rows are linearly independent.
+Use these vectors and positive/negative overflow states to decide
+equalities and strict or weak inequalities; at the terminal symbol,
+evaluate $qw+A e_n+B e_b+C e_s$ in a nonoverflow state.
+Parity is tracked modulo two, and the seam and canonical conditions
+on all three rows are finite local tests. Each branch therefore uses
+only a constant number of predicate states independent of $L$.
+
+There are $O(L)$ possible powers $s\le N$. For a scale with $h$
+canonical windows, the branch domain implies
+$2s\le n<9s$, hence the minimal pair length is at least $h$ and
+at most $h+2$. Indeed $s<F_{3h+3}$ and two successive three-index
+Fibonacci jumps grow by factors greater than three. The unit-only
+scale $s=1$ also needs at most two additional windows. A single
+prefix trie of these scale words, each with zero, one or two allowed
+leading null windows and a terminal unit letter, therefore has
+$O(L^2)$ nodes in total and $O(L)$ nodes at each window depth.
+Keep only words of length at most $L$. For each branch, combine
+this trie with the fixed predicate automaton, existentially project
+away the scale letters, and trim states having no accepting
+continuation. The finite NFA so obtained recognizes precisely the
+corresponding branch. Trimming is crucial to the next estimate.
+
+For a fixed input prefix and a live scale node, let $\ell\ge0$
+be the number of windows in some accepting continuation from that
+node. Expanding the full equality and dividing by $\Lambda^\ell$
+shows that
+$$
+\left| A q_+p_n+B q_+p_b+C q_+p_s\right|<6D+1.
+$$
+Indeed the expanding tail contributes less than $3D$, the
+contracting projection of all completed rows contributes less than
+$4D/3$ before division, and the terminal units contribute at most
+$D$. The bound is independent of the continuation length. Therefore
+all live scale trie nodes at the given depth are in a fixed-width
+band in their ordered $q_+p_s$ coordinates.
+
+These coordinates have uniformly separated values. Distinct canonical
+window prefixes of the same depth, allowing leading null windows,
+give distinct integers on appending a zero terminal unit. In particular
+their compositions differ by a nonzero integral vector $\Delta$.
+The entries of $q_+$ have irrational ratio, and
+$10q_+\Delta$ is a nonzero element of $\mathbb Z[\sqrt5]$, with
+conjugate $10q_-\Delta$. Its nonzero integral norm and the tail
+bound $|q_-\Delta|<8/3$ give
+$$
+100\,|q_+\Delta|\,|q_-\Delta|\ge1,
+\qquad |q_+\Delta|>3/800 .
+$$
+Hence a band of width $2(6D+1)/|C|$ contains only a fixed number
+of trie nodes, independent of depth and horizon. Each eligible node
+can carry only a subset of the fixed finite predicate states.
+
+To count **joint deterministic states**, determinize the disjoint union
+of the four trimmed branch NFAs, rather than bounding their deterministic
+product separately. At depth $d$, let $M_d=O(L)$ be the number of
+distinct trie window-prefix nodes. Write
+$x=q_+p_n$, $y=q_+p_b$.
+All band memberships in the four branches are determined by comparison
+with the at most $8M_d$ boundary lines
+$$
+A_jx+B_jy+C_jq_+p_s=\pm(6D_j+1),
+\quad j=1,\ldots,4.
+$$
+The line normals are only $(1,-1)$ and $(0,-1)$, so these
+comparisons form a grid in coordinates $x-y$ and $y$. There
+are $O(M_d+1)$ intervals and singleton threshold cells on each axis,
+even if boundaries coincide, and hence $O((M_d+1)^2)$ grid cells.
+Within one cell the eligible trie nodes of every branch are fixed.
+The separation estimate bounds the number of such tagged nodes by an
+absolute constant; allowing arbitrary subsets of their finite predicate
+states multiplies each cell's count by an absolute constant only.
+The empty set is a reject sink. The accepting or rejecting terminal
+transition can immediately enter a sink, with an exception of constant
+size for $(1,1)$. Thus after the initial state and before terminal
+symbols, all possible reachable subsets over depths $0,\ldots,L$
+number at most
+$$
+O\!\left(\sum_{d=0}^{L}(M_d+1)^2\right)=O(L^3).
+$$
+The depth is encoded in the trie-state identities: there is no free
+position clock. This establishes the deterministic upper bound by a
+finite-state construction, without requiring that the horizon-specific
+transition table be generated online. QED.
+
+The independent [finite replay](verification/deterministic_graph_check.py)
+compares the scale branches with the actual recurrence through 10,945,
+checks 73,314 exact spectral bands and 8,848 adjacent projection gaps in
+the quadratic field, and exhausts 20,736 small input pairs. Its
+[compact output](verification/deterministic-graph.json) is corroborating
+evidence, not a premise of the infinite counting argument. There is no
+assertion of a unique live scale: for the first even branch, the common
+first windows `[5]` on the n-row and `[3]` on the b-row admit
+$(n,b,s)=(6,3,3),(22,13,9),(90,63,27)$ with total lengths 1, 2 and 3,
+respectively. Their scale-prefix letters are `[3]`, `[2]`, and null.
+This witnesses three live scale prefixes when no total length clock
+is given; the band-count proof allows all of them.
+
+The bound answers the full-graph deterministic-versus-nondeterministic
+state-bit question for Campbell. It does not assert a sharp power of
+$L$ for the state count, and does not transfer the upper bound to
+Cloitre's graph, whose arithmetic scale predicate is not supplied by
+the Campbell formula.
 
 **Where supplied context can hide this memory.** If both the exact word
 length m and current position are supplied as free external clocks,
